@@ -1,0 +1,46 @@
+# Handoff — Milestone 1: Foundation & Auth
+
+**Branch:** `m1-foundation` → PR into `dev` · **Tag:** `m1-done`
+**Owner:** Person A · **Next up:** Person B — Milestone 2 (Data Model & Entry Logging)
+
+## ✅ What works
+
+- Expo SDK 54 app (**pinned** to what the team's test phones support; do not
+  bump `expo` without team agreement), **JavaScript/JSX** (team decision
+  mid-M1 — do NOT reintroduce TS)
+- Dark terminal theme: `theme.js` mirrors DESIGN.md 1:1; UI primitives in
+  `components/ui/` (Screen, Text, Button, Input, Card, TagChip, EmptyState, Loading)
+- Tab shell: Home · Timeline · ＋(FAB) · Projects · Me, placeholder screens
+- Auth: email/password login + register (zod-validated), session gate via a
+  shared `useSession()` hook + `<Redirect>` in each group layout (expo-router
+  v5 on SDK 53 has no `Stack.Protected`), session persists across restarts
+- OAuth groundwork: `devjourney://` scheme, `lib/oauth.js` helper,
+  `OAuthButtons` on both auth screens
+- `0001_init.sql`: profiles table + auto-create trigger (OAuth-aware names/avatars) + RLS
+- Sign out (Me tab, confirm dialog) returns to login
+- Gates: `npm run lint` ✓ · `npx jest` (4 tests) ✓ · `expo export` ios+android ✓
+
+## ⚠️ Known issues / not done
+
+1. **OAuth unverified end-to-end** — code is per HLD recipe 7.5 but needs the
+   provider-console credentials + a development build (Expo Go is unreliable for
+   OAuth). Person B: ask the owner to finish Supabase provider config, verify
+   once on a dev build; email/password is unaffected.
+2. **Migration not yet applied to the shared cloud project** — run
+   `supabase/migrations/0001_init.sql` in the SQL Editor (or `supabase db push`)
+   before testing register. Also disable "Confirm email" in Auth settings.
+3. `.env` uses legacy `EXPO_PUBLIC_SUPABASE_KEY` — client accepts both it and
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY`; `.env.example` documents the canonical name.
+4. App icon/splash images are still Expo template art — Person D replaces them
+   (DESIGN.md: `#0B1220` backgrounds are already set in app.json).
+5. `expo export` verified the bundle; no on-device run yet — run `npm start`
+   and walk login/register before starting M2 (relay rule).
+
+## 🔑 Gotchas
+
+- ESLint alias: `import/no-unresolved` ignores `^@/` (jsconfig paths aren't
+  visible to the resolver) — see `eslint.config.js` before "fixing" it.
+- jest `testMatch` covers `.js/.jsx` — keep new tests in `__tests__/*.test.js`.
+- `theme.js` is the only place colors may appear; review enforces this.
+- The `＋` tab is a real route (`app/(tabs)/add.jsx`) so the FAB navigates
+  normally; M2 replaces its contents with the entry-type picker.

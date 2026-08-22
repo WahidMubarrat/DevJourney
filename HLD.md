@@ -4,6 +4,10 @@
 > Each milestone assumes the previous one is merged to `main`. Do not change contracts
 > (schemas, file locations, exported APIs) that earlier milestones established — later
 > milestones depend on them. Verify every acceptance criterion before handing off.
+>
+> **LANGUAGE NOTE (updated during M1):** the codebase is **JavaScript/JSX**,
+> not TypeScript. All file examples below use `.js`/`.jsx`; zod carries the
+> type-safety load at runtime. Do not introduce `.ts/.tsx` without team agreement.
 
 ---
 
@@ -38,7 +42,7 @@ trying to remember what they did 6 months ago.
 
 | Layer | Choice | Why |
 |---|---|---|
-| Mobile | **Expo SDK (latest stable) + TypeScript + expo-router** | File-based routing, OTA updates, EAS builds; default modern RN path. |
+| Mobile | **Expo SDK 54 (pinned) + JavaScript/JSX + expo-router v6** | File-based routing, OTA updates, EAS builds. JS chosen over TS during M1; SDK pinned to what the team's test phones support — currently 54 (see §6 conventions). |
 | Backend | **Supabase** (Postgres + Auth + Edge Functions + pg_cron) | Relational reporting app: joins, `GROUP BY` rollups, array-tag filtering, built-in FTS/trigram search, SQL-scheduled pings. Firebase/Firestore fights exactly these workloads. |
 | Data fetching | **TanStack Query v5** (`@tanstack/react-query`) | Cache + invalidation around supabase-js; standard pairing. |
 | OAuth | **expo-web-browser + expo-linking** (system browser, deep-link return) | Supabase-hosted consent pages; zero provider-native SDKs to maintain. |
@@ -48,10 +52,13 @@ trying to remember what they did 6 months ago.
 | Dates | **dayjs** | Tiny, familiar. |
 | Release | **EAS Build** (development / preview / production profiles) | Cloud APK/IPA without local Android Studio/Xcode pain. |
 
-**Versioning rule:** pin actual versions at kickoff with `npx create-expo-app@latest`
-and `npx expo install <pkg>` (Expo resolves compatible versions). Expected ballpark at
-time of writing — verify, don't trust: Expo SDK 53+, RN 0.79+, supabase-js v2,
-TanStack Query v5, zod v3+.
+**Versioning rule:** versions are PINNED and must not drift: **Expo SDK 54 ·
+RN 0.81 · expo-router ~6** (the SDK tracks the team's test devices — currently
+54; do not bump without team agreement). Add new packages with
+`npx expo install <pkg>` so they resolve to SDK-compatible versions;
+supabase-js v2, TanStack Query v5, zod v3+, **FlashList v2** (note: v2 removed
+`estimatedItemSize` and the `FlashList` import is unchanged but props differ
+from v1 tutorials).
 
 ---
 
@@ -59,13 +66,13 @@ TanStack Query v5, zod v3+.
 
 ```
 ┌─────────────────────────────── Phone ────────────────────────────────┐
-│  Expo app (TypeScript)                                               │
+│  Expo app (JavaScript/JSX)                                               │
 │                                                                      │
 │  app/            screens (expo-router file routes, tab navigator)    │
 │  components/     dumb UI (Button, EntryCard, StatusDot …)            │
 │  hooks/          TanStack Query hooks (useEntries, useDashboard…)    │
 │  lib/api/        THE ONLY place that talks to Supabase               │
-│  lib/            supabase.ts (client), schemas.ts (zod), utils       │
+│  lib/            supabase.js (client), schemas.js (zod), utils       │
 └──────────────┬───────────────────────────────────────────────────────┘
                │ HTTPS, anon key + user JWT (RLS enforced per row)
                │ OAuth: system browser ↔ Supabase Auth ↔ deep-link back
@@ -93,7 +100,7 @@ TanStack Query v5, zod v3+.
 2. Screens never hand-roll SQL strings — complex reads go through Postgres RPCs.
 3. Every mutation invalidates its query keys (`['entries']`, `['projects']`,
    `['stats']`) so dashboard/timeline refresh themselves.
-4. All external input validated by zod schemas from `lib/schemas.ts` before insert.
+4. All external input validated by zod schemas from `lib/schemas.js` before insert.
 
 ---
 
@@ -138,7 +145,7 @@ NOT in code — see recipe §7.5 steps 1–4.
 
 ```
 Add button → type picker (Problem/Hackathon/Skill/Cert)
-  → type-specific form rendered from config in lib/entry-config.tsx
+  → type-specific form rendered from config in lib/entry-config.jsx
   → zod validate → lib/api/entries.createEntry(payload)
   → INSERT INTO entries (RLS stamps user_id = auth.uid())
   → invalidate ['entries'], ['stats']  → timeline + dashboard update
@@ -151,7 +158,7 @@ Dashboard mount → GET rpc get_dashboard_stats()
 Returns ONE json blob: totals per type, this-month count, problems by
 difficulty/platform, entries per month (last 6), active_dates[].
 Streak is computed client-side from active_dates (SQL date math is fiddly;
-keep it in lib/utils/stats.ts where it's unit-testable).
+keep it in lib/utils/stats.js where it's unit-testable).
 ```
 
 ### 4.4 Deployment ping flow
@@ -393,47 +400,47 @@ $$;
 ```
 DevJourney/
 ├─ app/                          # expo-router routes
-│  ├─ _layout.tsx                # providers: QueryClient, session gate, theme
-│  ├─ (auth)/login.tsx
-│  ├─ (auth)/register.tsx
+│  ├─ _layout.jsx                # providers: QueryClient, session gate, theme
+│  ├─ (auth)/login.jsx
+│  ├─ (auth)/register.jsx
 │  ├─ (tabs)/
-│  │  ├─ _layout.tsx             # bottom tabs: Home · Timeline · ＋ · Projects · Me
-│  │  ├─ index.tsx               # Dashboard
-│  │  ├─ timeline.tsx            # unified feed + search/filters
-│  │  ├─ projects/index.tsx
-│  │  ├─ projects/[id].tsx       # detail + deployments + uptime
-│  │  └─ profile.tsx             # account info, sign out, (edit profile)
-│  ├─ add.tsx                    # modal: entry type picker → form
-│  ├─ entry/[id]/edit.tsx
-│  └─ project/new.tsx
+│  │  ├─ _layout.jsx             # bottom tabs: Home · Timeline · ＋ · Projects · Me
+│  │  ├─ index.jsx               # Dashboard
+│  │  ├─ timeline.jsx            # unified feed + search/filters
+│  │  ├─ projects/index.jsx
+│  │  ├─ projects/[id].jsx       # detail + deployments + uptime
+│  │  └─ profile.jsx             # account info, sign out, (edit profile)
+│  ├─ add.jsx                    # modal: entry type picker → form
+│  ├─ entry/[id]/edit.jsx
+│  └─ project/new.jsx
 ├─ components/                   # Button, Input, Card, TagChip, EntryCard,
 │                                # StatCard, MiniBars, StatusDot, EmptyState…
 ├─ hooks/                        # useEntries, useDashboardStats, useProjects,
 │                                # useDeployments, useSession, useDebounce
 ├─ lib/
-│  ├─ supabase.ts                # ONLY file creating the client
-│  ├─ oauth.ts                   # OAuth helpers (browser round-trip + token parse)
-│  ├─ schemas.ts                 # ALL zod schemas (shared by forms + api)
-│  ├─ entry-config.tsx           # per-type field definitions driving forms/cards/icons
-│  ├─ api/entries.ts             # data layer: entries
-│  ├─ api/projects.ts            # data layer: projects + deployments
-│  └─ utils/stats.ts, date.ts
+│  ├─ supabase.js                # ONLY file creating the client
+│  ├─ oauth.js                   # OAuth helpers (browser round-trip + token parse)
+│  ├─ schemas.js                 # ALL zod schemas (shared by forms + api)
+│  ├─ entry-config.jsx           # per-type field definitions driving forms/cards/icons
+│  ├─ api/entries.js             # data layer: entries
+│  ├─ api/projects.js            # data layer: projects + deployments
+│  └─ utils/stats.js, date.js
 ├─ supabase/
 │  ├─ migrations/*.sql
-│  └─ functions/ping-deployments/index.ts
-├─ scripts/seed.ts               # demo data generator (used by M2/M3/M4)
+│  └─ functions/ping-deployments/index.js
+├─ scripts/seed.js               # demo data generator (used by M2/M3/M4)
 ├─ eas.json
 └─ HLD.md                        # ← this file
 ```
 
 **Conventions**
 
-- Files `kebab-case.ts(x)`, components/types `PascalCase`, everything else `camelCase`.
+- Files `kebab-case.js(x)`, components/types `PascalCase`, everything else `camelCase`.
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
 - Branches per milestone: `m1-foundation`, `m2-logging`, `m3-insights`, `m4-projects-release`.
 - Env vars MUST be prefixed `EXPO_PUBLIC_` (only way Expo exposes them) and `.env`
   stays out of git (`.env.example` committed with placeholders).
-- UI follows **DESIGN.md** (tokens, component specs, copy voice); `theme.ts`
+- UI follows **DESIGN.md** (tokens, component specs, copy voice); `theme.js`
   mirrors its front-matter tokens 1:1.
 - Query keys: `['entries', filters]`, `['entry', id]`, `['stats']`,
   `['projects']`, `['project', id]`, `['tags']`.
@@ -442,17 +449,22 @@ DevJourney/
 
 ## 7. Key implementation recipes (copy-adapt, don't reinvent)
 
-### 7.1 Supabase client — `lib/supabase.ts`
+### 7.1 Supabase client — `lib/supabase.js`
 
-```ts
+```js
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const anon = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const anonKey =
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_KEY;
 
-export const supabase = createClient(url, anon, {
+if (!url || !anonKey) {
+  throw new Error('Missing Supabase env vars — copy .env.example to .env.');
+}
+
+export const supabase = createClient(url, anonKey, {
   auth: {
     storage: AsyncStorage,
     persistSession: true,
@@ -462,42 +474,33 @@ export const supabase = createClient(url, anon, {
 });
 ```
 
-### 7.2 Session gate — `app/_layout.tsx`
+### 7.2 Session gate — `app/_layout.jsx`
 
-```tsx
-const [session, setSession] = useState<Session | null>(null);
-const [loading, setLoading] = useState(true);
-
-useEffect(() => {
-  supabase.auth.getSession().then(({ data }) => {
-    setSession(data.session); setLoading(false);
-  });
-  const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-  return () => sub.subscription.unsubscribe();
-}, []);
+```jsx
+const { session, loading } = useSession(); // hooks/useSession.js — shared auth state
 
 if (loading) return <Splash />;
 return (
   <QueryClientProvider client={queryClient}>
+    <StatusBar style="light" />
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+      {/* expo-router v5 (SDK 53) has no Stack.Protected: gate in the group
+          layouts instead. (tabs)/_layout.jsx redirects to login when signed
+          out; (auth)/_layout.jsx redirects to tabs when signed in. */}
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(tabs)" />
     </Stack>
   </QueryClientProvider>
 );
 ```
 
-(If the installed expo-router version lacks `Stack.Protected`, fall back to the
-documented `<Redirect href={session ? '/(tabs)' : '/(auth)/login'} />` pattern.)
+(Implemented via the redirect pattern: `useSession()` + `<Redirect href="/(auth)/login" />`
+in `(tabs)/_layout.jsx`, and the inverse in `(auth)/_layout.jsx`.)
 
-### 7.3 Paginated timeline — `hooks/useEntries.ts`
+### 7.3 Paginated timeline — `hooks/useEntries.js`
 
-```ts
-export function useEntries(filters: EntryFilters) {
+```js
+export function useEntries(filters) {
   return useInfiniteQuery({
     queryKey: ['entries', filters],
     initialPageParam: 0,
@@ -514,7 +517,7 @@ export function useEntries(filters: EntryFilters) {
       if (filters.q)    q = q.or(`title.ilike.%${filters.q}%,notes.ilike.%${filters.q}%`);
       const { data, error } = await q;
       if (error) throw error;
-      return data as Entry[];
+      return data;
     },
     getNextPageParam: (last, all, lastOffset) =>
       last.length === PAGE_SIZE ? lastOffset + PAGE_SIZE : undefined,
@@ -522,20 +525,21 @@ export function useEntries(filters: EntryFilters) {
 }
 ```
 
-### 7.4 Edge Function — `supabase/functions/ping-deployments/index.ts`
+### 7.4 Edge Function — `supabase/functions/ping-deployments/index.js`
 
-```ts
+```js
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 Deno.serve(async (req) => {
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!,
-                             Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const admin = createClient(
+  Deno.env.get('SUPABASE_URL'),
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
 
   // Cron calls carry CRON_SECRET; app calls carry the user's JWT.
-  const auth = req.headers.get('Authorization') ?? '';
+  const auth = req.headers.get('Authorization') || '';
   const isCron = auth === `Bearer ${Deno.env.get('CRON_SECRET')}`;
 
-  let userId: string | null = null;
+  let userId = null;
   if (!isCron) {
     const token = auth.replace('Bearer ', '');
     const { data } = await admin.auth.getUser(token);
@@ -549,7 +553,7 @@ Deno.serve(async (req) => {
 
   await Promise.allSettled(targets.map(async (dep) => {
     const started = Date.now();
-    let ok = false, statusCode: number | null = null, error: string | null = null;
+    let ok = false, statusCode = null, error = null;
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 8000);
@@ -614,21 +618,21 @@ free tier, the in-app "Check now" button is the guaranteed fallback — wire it 
    Expo Go; remove it before release).
 4. **`app.json`** — set `"scheme": "devjourney"`.
 
-**`lib/oauth.ts`**
+**`lib/oauth.js`**
 
-```ts
+```js
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { supabase } from './supabase';
 
 /** Reads tokens from the redirect URL — handles both `#fragment` (implicit
  *  flow, the supabase-js default) and `?query` shapes. */
-function paramsFromUrl(url: string): Record<string, string> {
+function paramsFromUrl(url) {
   const raw = url.includes('#') ? url.split('#')[1] : (url.split('?')[1] ?? '');
   return Object.fromEntries(new URLSearchParams(raw));
 }
 
-export async function signInWithProvider(provider: 'google' | 'github') {
+export async function signInWithProvider(provider) {
   const redirectTo = Linking.createURL('oauth');
   // ^ devjourney://oauth in dev/prod builds (exp://…/--/oauth inside Expo Go)
 
@@ -648,7 +652,7 @@ export async function signInWithProvider(provider: 'google' | 'github') {
     access_token, refresh_token,
   });
   if (sessionError) throw sessionError;
-  // onAuthStateChange in _layout.tsx picks this up → tabs render. Done.
+  // onAuthStateChange in _layout.jsx picks this up → tabs render. Done.
 }
 ```
 
@@ -677,7 +681,7 @@ with a friendly alert on error.
 ```bash
 # 1. App — folder already contains README.md/HLD.md, so scaffold in a sibling and move in
 cd ~/Documents/Code/IUT-projects
-npx create-expo-app@latest devjourney-app     # choose the default TypeScript template
+npx create-expo-app@latest devjourney-app     # choose the DEFAULT template, then delete .tsx demos — project is JavaScript/JSX
 cp -R devjourney-app/. DevJourney/ && rm -rf devjourney-app
 cd DevJourney && npm install
 git init && git add -A && git commit -m "chore: scaffold expo app"
@@ -707,8 +711,10 @@ Auth settings to flip once in Dashboard → Authentication: disable "Confirm ema
 
 ## 9. Testing & QA strategy (course-realistic)
 
-- **Static:** `npm run typecheck` (`tsc --noEmit`) + ESLint must pass before any handoff.
-- **Unit (light, jest-expo):** only pure functions — `lib/utils/stats.ts` (streaks,
+- **Static:** ESLint (`npm run lint`) must pass before any handoff. There is NO
+  typecheck gate — the project is JavaScript (a successful `npx expo export`
+  serves as the compile check).
+- **Unit (light, jest-expo):** only pure functions — `lib/utils/stats.js` (streaks,
   grouping) and zod schemas. Don't build a UI-test harness.
 - **Manual regression:** each milestone below has an acceptance checklist; the next
   person runs it before starting their work (it doubles as the handoff review).
@@ -726,7 +732,8 @@ Sequential relay: **one person owns one milestone**, finishes it fully, merges t
 **~2 weeks part-time per milestone (~8-week project)** — compress/stretch to fit the
 course deadline; task counts are already balanced (13/13/12/13).
 
-Global Definition of Done for every milestone: typecheck + lint clean, app boots on
+Global Definition of Done for every milestone: lint clean + jest passing +
+`expo export` succeeding, app boots on
 a real device/simulator, acceptance criteria demonstrated live, `main` updated via PR,
 tag pushed (`m<N>-done`), 10-line handoff note appended to `HANDOFF.md`
 (what works / known issues / gotchas found).
@@ -756,20 +763,24 @@ everything in `supabase/migrations/` automatically; swap in cloud credentials an
 re-push migrations at handoff. OAuth verification (needs step 2) may then slip to
 the next person while the OAuth UI ships behind the loading/error path.
 
+> **M1 STATUS:** code complete & pushed (`m1-done` tag on branch). Remaining human
+> steps: apply `0001_init.sql` to the shared project · finish OAuth provider
+> config · on-device acceptance pass. Details in `HANDOFF.md`.
+
 | # | Task | Files |
 |---|---|---|
-| 1 | Scaffold Expo + TS app; strip template cruft; tooling: Prettier + ESLint, strict `tsconfig` with `@/*` alias, scripts (`typecheck`, `lint`, `format`); wire jest-expo with one smoke test (M3's unit tests depend on this) | repo root, `package.json`, `tsconfig.json`, `.eslintrc`, `.prettierrc`, `jest.config.js` |
-| 3 | Folder skeleton + placeholder tab screens (Home/Timeline/＋/Projects/Me) wired in `(tabs)/_layout.tsx` | `app/**` |
-| 4 | Theme tokens (colors, spacing, radius) + primitives: `Screen`, `Text`, `Button`, `Input`, `Card`, `TagChip`, `EmptyState`, `Loading` — every value copied from **DESIGN.md** (single source of visual truth); later milestones import tokens, never hardcode colors | `theme.ts`, `components/ui/*` |
+| 1 | ✅ DONE — Scaffold Expo app (**JavaScript/JSX**, not TS); tooling: Prettier + ESLint flat config, path-alias `jsconfig.json` (`@/*` → repo root), scripts (`lint`, `test`, `format`); jest-expo wired with schema tests | repo root, `package.json`, `jsconfig.json`, `eslint.config.js`, `.prettierrc`, `jest.config.js` |
+| ✅ 3 | Folder skeleton + placeholder tab screens (Home/Timeline/＋/Projects/Me) wired in `(tabs)/_layout.jsx` | `app/**` |
+| ✅ 4 | Theme tokens (colors, spacing, radius) + primitives: `Screen`, `Text`, `Button`, `Input`, `Card`, `TagChip`, `EmptyState`, `Loading` — every value copied from **DESIGN.md** (single source of visual truth); later milestones import tokens, never hardcode colors | `theme.js`, `components/ui/*` |
 | 5 | Create shared Supabase project; commit `.env.example`; document key setup in README | `.env.example`, `README.md` |
-| 6 | `lib/supabase.ts` exactly as recipe 7.1 (AsyncStorage + polyfill) | `lib/supabase.ts` |
-| 7 | Migration `0001_init.sql` (extensions, profiles, signup trigger) applied & verified | `supabase/migrations/0001_init.sql` |
-| 8 | Login + Register screens (react-hook-form + zod: email/password ≥6 chars/display_name) | `app/(auth)/*`, `lib/schemas.ts` |
-| 9 | Session gate in root layout (recipe 7.2) **+** QueryClientProvider defaults (staleTime 30s, retry 1) | `app/_layout.tsx`, `lib/query.ts` |
-| 10 | OAuth groundwork (recipe 7.5): provider-console credentials, Supabase provider config, redirect allowlist, `"scheme": "devjourney"` in `app.json`, `lib/oauth.ts` helper | `app.json`, `lib/oauth.ts` |
-| 11 | OAuth UI: "Continue with Google / Continue with GitHub" buttons with loading + cancel/error handling; verified in a development build | `app/(auth)/*`, `components/ui/OAuthButtons.tsx` |
-| 12 | README: dev setup from clean clone → running app; commit conventions section | `README.md` |
-| 13 | Full auth regression pass (password + OAuth matrix) on device + simulator; tag `m1-done` | — |
+| ✅ 6 | `lib/supabase.js` exactly as recipe 7.1 (AsyncStorage + polyfill) | `lib/supabase.js` |
+| ✅ 7 | Migration `0001_init.sql` (extensions, profiles, signup trigger) written — ⚠️ NOT yet applied to the shared cloud project (SQL Editor or `supabase db push`) | `supabase/migrations/0001_init.sql` |
+| ✅ 8 | Login + Register screens (react-hook-form + zod: email/password ≥6 chars/display_name) | `app/(auth)/*`, `lib/schemas.js` |
+| ✅ 9 | Session gate in root layout (recipe 7.2) **+** QueryClientProvider defaults (staleTime 30s, retry 1) | `app/_layout.jsx`, `lib/query.js` |
+| ✅ 10 | OAuth groundwork (recipe 7.5): scheme + redirect allowlist + `lib/oauth.js` helper **done**; ⚠️ provider-console credentials & Supabase provider config remain (human step) | `app.json`, `lib/oauth.js` |
+| 🔶 11 | OAuth UI: "Continue with Google / Continue with GitHub" buttons with loading + cancel/error handling — **code done**; dev-build verification pending provider config | `app/(auth)/*`, `components/ui/OAuthButtons.jsx` |
+| ✅ 12 | README: dev setup from clean clone → running app; commit conventions section | `README.md` |
+| 🔶 13 | Full auth regression pass (password + OAuth matrix) on device + simulator — lint/jest/export gates green, on-device pass pending; tag `m1-done` pushed | — |
 
 **Acceptance:** fresh clone → `npm i` → `.env` → `expo start` boots to login;
 register creates `auth.users` AND a `profiles` row (verify in dashboard); killing and
@@ -794,27 +805,27 @@ signed in with a `profiles` row created — verified on a **development build**.
 *Agent-runnable fallback:* develop against a local stack (`supabase start`, see M1)
 and hand `0002_entries.sql` to the owner to push at handoff.
 
-**Seed-script contract:** `scripts/seed.ts` reads `SEED_SERVICE_KEY` (the
+**Seed-script contract:** `scripts/seed.js` reads `SEED_SERVICE_KEY` (the
 service-role JWT from Dashboard → Settings → API, stored ONLY in `.env`, never
 with an `EXPO_PUBLIC_` prefix), creates its own `demo@devjourney.app` user via
-`auth.admin.createUser()`, then inserts rows as that user. Run: `npx tsx scripts/seed.ts`.
+`auth.admin.createUser()`, then inserts rows as that user. Run: `npx tsx scripts/seed.js`.
 Date inputs need `npx expo install @react-native-community/datetimepicker` (not in
 the §8 core list).
 
 | # | Task | Files |
 |---|---|---|
 | 1 | Migration `0002_entries.sql` (recipe 5.2) applied | `supabase/migrations/0002_entries.sql` |
-| 2 | `lib/schemas.ts`: zod schemas per entry type incl. `metadata` discriminated union | `lib/schemas.ts` |
-| 3 | `lib/entry-config.tsx`: per-type field defs, icons, colors — forms & cards both render FROM this (single source of truth) | `lib/entry-config.tsx` |
-| 4 | `lib/api/entries.ts`: `listEntries/createEntry/updateEntry/deleteEntry` (typed, RLS-safe) | `lib/api/entries.ts` |
-| 5 | `hooks/useEntries.ts` (infinite query, recipe 7.3) + `useEntryMutations` with cache invalidation | `hooks/*` |
-| 6 | `app/add.tsx`: type-picker modal → dynamic form driven by entry-config | `app/add.tsx` |
-| 7 | `TagInput` component: chips, free entry, autocomplete from `list_all_tags()` | `components/TagInput.tsx` |
-| 8 | `EntryCard` (type icon/color, title, date, tags, link icon) | `components/EntryCard.tsx` |
-| 9 | Browse-by-type screen (segmented filter All/Problems/Hackathons/Skills/Certs) with FlashList | `app/(tabs)/timeline.tsx` (v1: list only) |
-| 10 | Edit (`app/entry/[id]/edit.tsx`) + delete (confirm alert) with optimistic remove | `app/entry/**` |
+| 2 | `lib/schemas.js`: zod schemas per entry type incl. per-type metadata object schemas | `lib/schemas.js` |
+| 3 | `lib/entry-config.jsx`: per-type field defs, icons, colors — forms & cards both render FROM this (single source of truth) | `lib/entry-config.jsx` |
+| 4 | `lib/api/entries.js`: `listEntries/createEntry/updateEntry/deleteEntry` (RLS-safe; payload shapes enforced by zod) | `lib/api/entries.js` |
+| 5 | `hooks/useEntries.js` (infinite query, recipe 7.3) + `useEntryMutations` with cache invalidation | `hooks/*` |
+| 6 | `app/add.jsx`: type-picker modal → dynamic form driven by entry-config | `app/add.jsx` |
+| 7 | `TagInput` component: chips, free entry, autocomplete from `list_all_tags()` | `components/TagInput.jsx` |
+| 8 | `EntryCard` (type icon/color, title, date, tags, link icon) | `components/EntryCard.jsx` |
+| 9 | Browse-by-type screen (segmented filter All/Problems/Hackathons/Skills/Certs) with FlashList | `app/(tabs)/timeline.jsx` (v1: list only) |
+| 10 | Edit (`app/entry/[id]/edit.jsx`) + delete (confirm alert) with optimistic remove | `app/entry/**` |
 | 11 | Form UX: field errors, submit disabled while pending, error toast on failure | `components/ui/Form*` |
-| 12 | `scripts/seed.ts`: generate ≥60 realistic rows (all types, spread over 6 months, varied platforms/tags/difficulties) | `scripts/seed.ts` |
+| 12 | `scripts/seed.js`: generate ≥60 realistic rows (all types, spread over 6 months, varied platforms/tags/difficulties) | `scripts/seed.js` |
 | 13 | CRUD regression + RLS spot-check (second account sees zero rows); tag `m2-done` | — |
 
 **Acceptance:** all four types can be logged/edited/deleted on device with validation
@@ -837,13 +848,13 @@ two-account test confirms isolation. **Seed data stays in the DB for M3/M4.**
 | # | Task | Files |
 |---|---|---|
 | 1 | Migration `0004_rpcs.sql`: `get_dashboard_stats`, `search_entries`, `list_all_tags` | `supabase/migrations/0004_rpcs.sql` |
-| 2 | `hooks/useDashboardStats` + Dashboard screen: stat cards (per-type totals, this-month, projects, live deploys) | `hooks/useDashboardStats.ts`, `app/(tabs)/index.tsx` |
-| 3 | `MiniBars` (View-width bar chart) + breakdown sections: problems by difficulty & platform | `components/MiniBars.tsx` |
-| 4 | Entries-per-month chart + activity streak (`lib/utils/stats.ts`: consecutive-day count ending today/yesterday; **unit tests**) | `lib/utils/stats.ts`, `__tests__/stats.test.ts` |
-| 5 | Timeline v2: true unified feed, sticky month headers, infinite scroll via FlashList `onEndReached` | `app/(tabs)/timeline.tsx` |
+| 2 | `hooks/useDashboardStats` + Dashboard screen: stat cards (per-type totals, this-month, projects, live deploys) | `hooks/useDashboardStats.js`, `app/(tabs)/index.jsx` |
+| 3 | `MiniBars` (View-width bar chart) + breakdown sections: problems by difficulty & platform | `components/MiniBars.jsx` |
+| 4 | Entries-per-month chart + activity streak (`lib/utils/stats.js`: consecutive-day count ending today/yesterday; **unit tests**) | `lib/utils/stats.js`, `__tests__/stats.test.js` |
+| 5 | Timeline v2: true unified feed, sticky month headers, infinite scroll via FlashList `onEndReached` | `app/(tabs)/timeline.jsx` |
 | 6 | Pull-to-refresh + skeleton loaders + empty states on every screen | various |
-| 7 | Debounced search box (`useDebounce`) wired to `search_entries` RPC | `hooks/useDebounce.ts`, timeline |
-| 8 | Filter bar: type chips, tag chips (from `list_all_tags()`), date-range sheet; composes with search | `components/FilterBar.tsx` |
+| 7 | Debounced search box (`useDebounce`) wired to `search_entries` RPC | `hooks/useDebounce.js`, timeline |
+| 8 | Filter bar: type chips, tag chips (from `list_all_tags()`), date-range sheet; composes with search | `components/FilterBar.jsx` |
 | 9 | Tap-through: timeline card → edit screen; dashboard card → pre-filtered timeline (e.g., tap "42 problems" → problems only) | navigation wiring |
 | 10 | Performance pass: memoized rows, stable keys, no refetch loops (React Query devtools check) | various |
 | 11 | Dashboard-vs-SQL sanity check on seed data (numbers must match exactly) | — |
@@ -879,15 +890,15 @@ owner to run, queue EAS builds once credentials arrive.
 | # | Task | Files |
 |---|---|---|
 | 1 | Migration `0003_projects.sql` (recipe 5.3) applied | `supabase/migrations/0003_projects.sql` |
-| 2 | Zod schemas + `lib/api/projects.ts` (projects & deployments CRUD) + hooks | `lib/schemas.ts`, `lib/api/projects.ts`, `hooks/useProjects.ts` |
-| 3 | Projects list screen (status chip, tags, deploy-status dots) | `app/(tabs)/projects/index.tsx` |
-| 4 | Project create/edit form + related-entries picker (multi-select over user's entries) | `app/project/new.tsx`, `components/EntryPicker.tsx` |
-| 5 | Project detail: overview, related entries slice, deployments section | `app/(tabs)/projects/[id].tsx` |
-| 6 | Add/edit deployment form (URL validation, provider select, label) | `components/DeploymentForm.tsx` |
+| 2 | Zod schemas + `lib/api/projects.js` (projects & deployments CRUD) + hooks | `lib/schemas.js`, `lib/api/projects.js`, `hooks/useProjects.js` |
+| 3 | Projects list screen (status chip, tags, deploy-status dots) | `app/(tabs)/projects/index.jsx` |
+| 4 | Project create/edit form + related-entries picker (multi-select over user's entries) | `app/project/new.jsx`, `components/EntryPicker.jsx` |
+| 5 | Project detail: overview, related entries slice, deployments section | `app/(tabs)/projects/[id].jsx` |
+| 6 | Add/edit deployment form (URL validation, provider select, label) | `components/DeploymentForm.jsx` |
 | 7 | Edge Function `ping-deployments` (recipe 7.4), tested locally with `supabase functions serve` | `supabase/functions/ping-deployments/**` |
 | 8 | Deploy function + `CRON_SECRET` secret; schedule via pg_cron; verify a check row appears without the app open | SQL, dashboard |
-| 9 | "Check now" button invoking the function with user JWT; `StatusDot` (green/red/gray, pulse while checking) | `components/StatusDot.tsx` |
-| 10 | Uptime display: `% · latency · last checked` + last-10-checks mini list per deployment | `[id].tsx` |
+| 9 | "Check now" button invoking the function with user JWT; `StatusDot` (green/red/gray, pulse while checking) | `components/StatusDot.jsx` |
+| 10 | Uptime display: `% · latency · last checked` + last-10-checks mini list per deployment | `[id].jsx` |
 | 11 | App identity: icon, splash, bundle ids (`com.<team>.devjourney`) | `app.json` |
 | 12 | EAS: `eas.json` (development/preview/production), build & install preview APK/IPA on a real phone | `eas.json` |
 | 13 | Final docs: rewrite README (screenshots, setup, architecture pointer to HLD), demo script, known-issues list; tag `v1.0` | `README.md` |

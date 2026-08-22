@@ -379,7 +379,7 @@ action hint (see Copy Voice).
 ## Do's and Don'ts
 
 **Do**
-- Import every color/size from `theme.ts` (mirroring this file 1:1)
+- Import every color/size from `theme.js` (mirroring this file 1:1)
 - Put numbers in monospace
 - Use the type-color buckets exactly as assigned
 - Keep one primary button per screen
@@ -387,7 +387,7 @@ action hint (see Copy Voice).
 
 **Don't**
 - ❌ White text on emerald buttons (use `on-primary`)
-- ❌ Hardcoded hex outside `theme.ts` — code review rejects it
+- ❌ Hardcoded hex outside `theme.js` — code review rejects it
 - ❌ Shadows for elevation on Android
 - ❌ Emerald for anything that isn't an action (that's what lime is for)
 - ❌ More than one emoji per message; none in error toasts' first sentence
