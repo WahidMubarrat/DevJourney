@@ -433,6 +433,8 @@ DevJourney/
 - Branches per milestone: `m1-foundation`, `m2-logging`, `m3-insights`, `m4-projects-release`.
 - Env vars MUST be prefixed `EXPO_PUBLIC_` (only way Expo exposes them) and `.env`
   stays out of git (`.env.example` committed with placeholders).
+- UI follows **DESIGN.md** (tokens, component specs, copy voice); `theme.ts`
+  mirrors its front-matter tokens 1:1.
 - Query keys: `['entries', filters]`, `['entry', id]`, `['stats']`,
   `['projects']`, `['project', id]`, `['tags']`.
 
@@ -735,6 +737,7 @@ tag pushed (`m<N>-done`), 10-line handoff note appended to `HANDOFF.md`
 
 > Leaves behind: a styled running shell with working accounts — email/password
 > **and** Google/GitHub OAuth. Everyone else builds screens inside this shell.
+> Visual ground rules come from **DESIGN.md** (same folder) — read it before Task 4.
 
 **Pre-flight — the 3 human-owned steps (do BEFORE starting; an agent cannot do these):**
 
@@ -757,7 +760,7 @@ the next person while the OAuth UI ships behind the loading/error path.
 |---|---|---|
 | 1 | Scaffold Expo + TS app; strip template cruft; tooling: Prettier + ESLint, strict `tsconfig` with `@/*` alias, scripts (`typecheck`, `lint`, `format`); wire jest-expo with one smoke test (M3's unit tests depend on this) | repo root, `package.json`, `tsconfig.json`, `.eslintrc`, `.prettierrc`, `jest.config.js` |
 | 3 | Folder skeleton + placeholder tab screens (Home/Timeline/＋/Projects/Me) wired in `(tabs)/_layout.tsx` | `app/**` |
-| 4 | Theme tokens (colors, spacing, radius) + primitives: `Screen`, `Text`, `Button`, `Input`, `Card`, `TagChip`, `EmptyState`, `Loading`. Exact palette = implementer's choice, but every value lives in `theme.ts` — later milestones import tokens, never hardcode colors | `theme.ts`, `components/ui/*` |
+| 4 | Theme tokens (colors, spacing, radius) + primitives: `Screen`, `Text`, `Button`, `Input`, `Card`, `TagChip`, `EmptyState`, `Loading` — every value copied from **DESIGN.md** (single source of visual truth); later milestones import tokens, never hardcode colors | `theme.ts`, `components/ui/*` |
 | 5 | Create shared Supabase project; commit `.env.example`; document key setup in README | `.env.example`, `README.md` |
 | 6 | `lib/supabase.ts` exactly as recipe 7.1 (AsyncStorage + polyfill) | `lib/supabase.ts` |
 | 7 | Migration `0001_init.sql` (extensions, profiles, signup trigger) applied & verified | `supabase/migrations/0001_init.sql` |
@@ -779,6 +782,24 @@ signed in with a `profiles` row created — verified on a **development build**.
 ### 🟩 Milestone 2 — Data Model & Entry Logging · **Person B**
 
 > Inherits the shell; leaves behind: full CRUD for all 4 entry types + seed data.
+
+**Pre-flight — human-owned steps (do BEFORE starting):**
+
+1. Run Milestone 1's acceptance checklist yourself (relay rule, §11).
+2. Provide a way to apply migrations to the *shared* cloud project: dashboard/
+   SQL-editor access, or `SUPABASE_ACCESS_TOKEN` + DB password so
+   `supabase link && supabase db push` works from the CLI.
+3. Nothing else — everything below is agent-runnable.
+
+*Agent-runnable fallback:* develop against a local stack (`supabase start`, see M1)
+and hand `0002_entries.sql` to the owner to push at handoff.
+
+**Seed-script contract:** `scripts/seed.ts` reads `SEED_SERVICE_KEY` (the
+service-role JWT from Dashboard → Settings → API, stored ONLY in `.env`, never
+with an `EXPO_PUBLIC_` prefix), creates its own `demo@devjourney.app` user via
+`auth.admin.createUser()`, then inserts rows as that user. Run: `npx tsx scripts/seed.ts`.
+Date inputs need `npx expo install @react-native-community/datetimepicker` (not in
+the §8 core list).
 
 | # | Task | Files |
 |---|---|---|
@@ -806,6 +827,13 @@ two-account test confirms isolation. **Seed data stays in the DB for M3/M4.**
 
 > Inherits rich data; leaves behind: the "wow" screens that justify the app.
 
+**Pre-flight — human-owned steps (do BEFORE starting):**
+
+1. Run Milestone 2's acceptance checklist yourself (relay rule, §11).
+2. Same migration-access requirement as M2, for applying `0004_rpcs.sql` to the
+   shared project (dashboard access or CLI token). Local-stack fallback identical.
+3. Nothing else — screens, hooks and tests below are fully agent-runnable.
+
 | # | Task | Files |
 |---|---|---|
 | 1 | Migration `0004_rpcs.sql`: `get_dashboard_stats`, `search_entries`, `list_all_tags` | `supabase/migrations/0004_rpcs.sql` |
@@ -829,6 +857,24 @@ combine correctly; scrolling 500+ rows stays smooth; streak logic proven by test
 ### 🟥 Milestone 4 — Projects, Deployment Tracking & Release · **Person D**
 
 > Finishes the product: projects tie entries together, deployments get real uptime, ship it.
+
+**Pre-flight — human-owned steps (do BEFORE starting):**
+
+1. Run Milestone 3's acceptance checklist yourself (relay rule, §11).
+2. Expo account: `eas login` once (or provide `EXPO_TOKEN`) — free tier suffices.
+3. Supabase management access for tasks M4-7/M4-8: deploy the Edge Function and set
+   the `CRON_SECRET` secret (`supabase functions deploy`, `supabase secrets set`),
+   and enable **pg_cron** + **pg_net** in Dashboard → Database → Extensions
+   (one-time clicks; not possible via migration on hosted free tier).
+4. Release scope (locked): v1 ships an **Android APK** (sideload, no account) +
+   an **iOS simulator build** (no code signing needed). App Store / TestFlight
+   distribution is Phase 2 — requires a paid Apple Developer account.
+5. Optional: a 1024×1024 icon PNG; otherwise generate a placeholder (terminal
+   prompt glyph on DESIGN.md's background color).
+
+*Agent-runnable fallback:* everything except items 2–3. Test the function locally
+(`supabase functions serve` + local stack), prepare the cron-scheduling SQL for the
+owner to run, queue EAS builds once credentials arrive.
 
 | # | Task | Files |
 |---|---|---|
