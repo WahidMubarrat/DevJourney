@@ -42,7 +42,7 @@ trying to remember what they did 6 months ago.
 
 | Layer | Choice | Why |
 |---|---|---|
-| Mobile | **Expo SDK 53 (pinned) + JavaScript/JSX + expo-router v5** | File-based routing, OTA updates, EAS builds. JS chosen over TS during M1; SDK pinned to 53 — the team's test phone doesn't support newer runtimes (see §6 conventions). |
+| Mobile | **Expo SDK 54 (pinned) + JavaScript/JSX + expo-router v6** | File-based routing, OTA updates, EAS builds. JS chosen over TS during M1; SDK pinned to what the team's test phones support — currently 54 (see §6 conventions). |
 | Backend | **Supabase** (Postgres + Auth + Edge Functions + pg_cron) | Relational reporting app: joins, `GROUP BY` rollups, array-tag filtering, built-in FTS/trigram search, SQL-scheduled pings. Firebase/Firestore fights exactly these workloads. |
 | Data fetching | **TanStack Query v5** (`@tanstack/react-query`) | Cache + invalidation around supabase-js; standard pairing. |
 | OAuth | **expo-web-browser + expo-linking** (system browser, deep-link return) | Supabase-hosted consent pages; zero provider-native SDKs to maintain. |
@@ -52,11 +52,13 @@ trying to remember what they did 6 months ago.
 | Dates | **dayjs** | Tiny, familiar. |
 | Release | **EAS Build** (development / preview / production profiles) | Cloud APK/IPA without local Android Studio/Xcode pain. |
 
-**Versioning rule:** versions are PINNED and must not drift: **Expo SDK 53 ·
-RN 0.79 · expo-router ~5.1** (SDK 53 is deliberate — the team's test phone
-doesn't support newer runtimes; do not bump without team agreement). Add new
-packages with `npx expo install <pkg>` so they resolve to SDK-53-compatible
-versions; supabase-js v2, TanStack Query v5, zod v3+.
+**Versioning rule:** versions are PINNED and must not drift: **Expo SDK 54 ·
+RN 0.81 · expo-router ~6** (the SDK tracks the team's test devices — currently
+54; do not bump without team agreement). Add new packages with
+`npx expo install <pkg>` so they resolve to SDK-compatible versions;
+supabase-js v2, TanStack Query v5, zod v3+, **FlashList v2** (note: v2 removed
+`estimatedItemSize` and the `FlashList` import is unchanged but props differ
+from v1 tutorials).
 
 ---
 

@@ -12,11 +12,11 @@ trying to remember what you did 6 months ago.
 
 ## Tech stack
 
-Expo SDK 53 · React Native 0.79 · JavaScript/JSX (expo-router v5) · Supabase
-(Auth + Postgres + RLS) · TanStack Query v5 · react-hook-form + zod · FlashList
+Expo SDK 54 · React Native 0.81 · JavaScript/JSX (expo-router v6) · Supabase
+(Auth + Postgres + RLS) · TanStack Query v5 · react-hook-form + zod · FlashList v2
 
-> SDK 53 is pinned deliberately — the team's test phone doesn't support newer
-> runtimes. Don't bump `expo` without team agreement.
+> The Expo SDK is pinned to what the team's test phones support — currently
+> **SDK 54**. Don't bump `expo` without team agreement.
 
 ## Setup from a clean clone
 

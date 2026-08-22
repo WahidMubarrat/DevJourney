@@ -5,8 +5,8 @@
 
 ## ✅ What works
 
-- Expo SDK 53 app (**pinned** — team's test phone doesn't support newer runtimes;
-  do not bump `expo` without team agreement), **JavaScript/JSX** (team decision
+- Expo SDK 54 app (**pinned** to what the team's test phones support; do not
+  bump `expo` without team agreement), **JavaScript/JSX** (team decision
   mid-M1 — do NOT reintroduce TS)
 - Dark terminal theme: `theme.js` mirrors DESIGN.md 1:1; UI primitives in
   `components/ui/` (Screen, Text, Button, Input, Card, TagChip, EmptyState, Loading)
