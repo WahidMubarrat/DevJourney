@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, radius } from '@/theme';
 
-function TabIcon({ glyph, focused }: { glyph: string; focused: boolean }) {
+function TabIcon({ glyph, focused }) {
   return (
     <Text style={[styles.iconGlyph, { color: focused ? colors.primary : colors.textSecondary }]}>
       {glyph}
@@ -21,7 +21,7 @@ function AddIcon() {
   );
 }
 
-const ICONS: Record<string, string> = {
+const ICONS = {
   index: '⌂',
   timeline: '⌥',
   projects: '⌗',

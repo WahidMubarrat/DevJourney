@@ -1,9 +1,9 @@
-import { View, ViewProps, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 
 /** DESIGN.md card: surface fill + 1px border hairline. No shadows. */
-export function Card({ style, ...rest }: ViewProps) {
+export function Card({ style, ...rest }) {
   return <View style={[styles.base, style]} {...rest} />;
 }
 

@@ -23,14 +23,14 @@ export const colors = {
   statusUp: '#34D399',
   statusDown: '#F87171',
   statusUnknown: '#64748B',
-} as const;
+};
 
 export const typeColors = {
   problem: '#60A5FA',
   hackathon: '#A78BFA',
   skill: '#A3E635',
   certification: '#FBBF24',
-} as const;
+};
 
 /** ~12% tint of each type color over background (DESIGN.md chip recipe). */
 export const typeChipBackgrounds = {
@@ -38,30 +38,23 @@ export const typeChipBackgrounds = {
   hackathon: '#1D1A33',
   skill: '#1B2617',
   certification: '#2B2312',
-} as const;
-
-export type EntryType = keyof typeof typeColors;
+};
 
 export const typography = {
-  display: { fontSize: 28, lineHeight: 34, fontWeight: '700' as const },
-  h1: { fontSize: 22, lineHeight: 28, fontWeight: '700' as const },
-  h2: { fontSize: 18, lineHeight: 24, fontWeight: '600' as const },
-  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' as const },
-  label: { fontSize: 13, lineHeight: 18, fontWeight: '500' as const },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' as const },
-  monoStat: {
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '700' as const,
-    fontFamily: undefined as string | undefined, // set per-platform below
-  },
+  display: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
+  h1: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
+  h2: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
+  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
+  monoStat: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
 };
 
 /** Platform monospace faces for the "numbers as code" brand rule (DESIGN.md). */
 export const monoFontFamily = Platform.select({
   ios: 'Menlo',
   default: 'monospace',
-}) as string;
+});
 
 export const radius = {
   xs: 6,
@@ -69,7 +62,7 @@ export const radius = {
   md: 14,
   lg: 18,
   full: 999,
-} as const;
+};
 
 export const spacing = {
   xs: 4,
@@ -77,7 +70,7 @@ export const spacing = {
   md: 16,
   lg: 24,
   xl: 32,
-} as const;
+};
 
 export const layout = {
   touchTarget: 44,
@@ -85,7 +78,15 @@ export const layout = {
   screenPaddingH: spacing.md,
   bottomInset: spacing.xl,
   scrim: 'rgba(4, 8, 18, 0.65)',
-} as const;
+};
 
-/** Aggregate export for tests/tools that want everything at once. */
-export const tokens = { colors, typeColors, typeChipBackgrounds, typography, radius, spacing, layout };
+/** Aggregate export for tools that want everything at once. */
+export const tokens = {
+  colors,
+  typeColors,
+  typeChipBackgrounds,
+  typography,
+  radius,
+  spacing,
+  layout,
+};

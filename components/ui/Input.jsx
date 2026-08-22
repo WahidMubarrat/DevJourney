@@ -1,10 +1,9 @@
-import { TextInput, TextInputProps, StyleSheet } from 'react-native';
+import { TextInput, StyleSheet } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 
-/** DESIGN.md input-field: surface-hover fill, borderless until focus,
- *  emerald focus ring, danger outline when invalid. */
-export function Input({ style, invalid, ...rest }: TextInputProps & { invalid?: boolean }) {
+/** DESIGN.md input-field: surface-hover fill, danger outline when invalid. */
+export function Input({ style, invalid, ...rest }) {
   return (
     <TextInput
       placeholderTextColor={colors.textSecondary}
@@ -26,8 +25,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  // Focus ring handled by callers passing focused state via `invalid`-style props;
-  // keep simple for M1: error state only.
   invalid: {
     borderColor: colors.danger,
   },

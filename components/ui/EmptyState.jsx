@@ -3,15 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors, spacing } from '@/theme';
 
-interface EmptyStateProps {
-  emoji: string;
-  title: string;
-  hint?: string;
-}
-
 /** DESIGN.md empty-state: one emoji, one playful line, one action hint.
  *  Copy lives with the caller (see DESIGN.md microcopy library). */
-export function EmptyState({ emoji, title, hint }: EmptyStateProps) {
+export function EmptyState({ emoji, title, hint }) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.emoji}>{emoji}</Text>

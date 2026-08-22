@@ -1,17 +1,11 @@
-import { ScrollView, ScrollViewProps, StyleSheet, View, ViewProps } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout } from '@/theme';
 
-interface ScreenProps {
-  scroll?: boolean;
-  padded?: boolean;
-  children: React.ReactNode;
-}
-
 /** Page container: background color + safe areas. `padded` adds the DESIGN.md
  *  16px horizontal rhythm; `scroll` wraps content in a ScrollView. */
-export function Screen({ scroll = false, padded = true, children, ...rest }: ScreenProps) {
+export function Screen({ scroll = false, padded = true, children, ...rest }) {
   const insets = useSafeAreaInsets();
   const style = [
     styles.base,
@@ -25,13 +19,13 @@ export function Screen({ scroll = false, padded = true, children, ...rest }: Scr
         style={styles.flex}
         contentContainerStyle={style}
         keyboardShouldPersistTaps="handled"
-        {...(rest as ScrollViewProps)}>
+        {...rest}>
         {children}
       </ScrollView>
     );
   }
   return (
-    <View style={[styles.flex, style]} {...(rest as ViewProps)}>
+    <View style={[styles.flex, style]} {...rest}>
       {children}
     </View>
   );

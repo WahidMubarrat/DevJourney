@@ -1,20 +1,14 @@
-import { Pressable, PressableProps, StyleSheet, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/theme';
-
-interface ButtonProps extends PressableProps {
-  label: string;
-  variant?: 'primary' | 'secondary';
-  loading?: boolean;
-}
 
 const HEIGHT = 48;
 
 /** DESIGN.md button-primary / button-secondary.
  *  One high-emphasis (primary) action per screen. Emerald text is always
  *  onPrimary — white fails WCAG on emerald. */
-export function Button({ label, variant = 'primary', loading, disabled, style, ...rest }: ButtonProps) {
+export function Button({ label, variant = 'primary', loading, disabled, style, ...rest }) {
   const isDisabled = disabled || loading;
   return (
     <Pressable
@@ -24,7 +18,7 @@ export function Button({ label, variant = 'primary', loading, disabled, style, .
         variant === 'primary' ? styles.primary : styles.secondary,
         pressed && !isDisabled && (variant === 'primary' ? styles.primaryPressed : styles.pressed),
         isDisabled && styles.disabled,
-        style as ViewStyle,
+        style,
       ]}
       {...rest}>
       <Text variant="label" style={variant === 'primary' ? styles.primaryText : styles.secondaryText}>

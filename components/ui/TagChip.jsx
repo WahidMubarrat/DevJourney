@@ -3,15 +3,9 @@ import { Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/theme';
 
-interface TagChipProps {
-  label: string;
-  active?: boolean;
-  onPress?: () => void;
-}
-
 /** DESIGN.md tag-chip / tag-chip-active: same geometry in both states so
  *  filter rows don't jump when toggled. */
-export function TagChip({ label, active = false, onPress }: TagChipProps) {
+export function TagChip({ label, active = false, onPress }) {
   return (
     <Pressable
       onPress={onPress}
