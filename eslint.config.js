@@ -1,5 +1,9 @@
-module.exports = {
-  root: true,
-  extends: ['expo', 'prettier'],
-  ignorePatterns: ['/dist/*', '/node_modules/*', '/android/*', '/ios/*'],
-};
+const { defineConfig } = require('eslint/config');
+const expoConfig = require('eslint-config-expo/flat');
+
+module.exports = defineConfig([
+  expoConfig,
+  {
+    ignores: ['dist/*', 'node_modules/*', 'android/*', 'ios/*', '.expo/*'],
+  },
+]);
