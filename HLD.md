@@ -42,7 +42,7 @@ trying to remember what they did 6 months ago.
 
 | Layer | Choice | Why |
 |---|---|---|
-| Mobile | **Expo SDK (latest stable) + JavaScript/JSX + expo-router** | File-based routing, OTA updates, EAS builds. Team switched from TypeScript to JS during M1 — see §6 conventions. |
+| Mobile | **Expo SDK 53 (pinned) + JavaScript/JSX + expo-router v5** | File-based routing, OTA updates, EAS builds. JS chosen over TS during M1; SDK pinned to 53 — the team's test phone doesn't support newer runtimes (see §6 conventions). |
 | Backend | **Supabase** (Postgres + Auth + Edge Functions + pg_cron) | Relational reporting app: joins, `GROUP BY` rollups, array-tag filtering, built-in FTS/trigram search, SQL-scheduled pings. Firebase/Firestore fights exactly these workloads. |
 | Data fetching | **TanStack Query v5** (`@tanstack/react-query`) | Cache + invalidation around supabase-js; standard pairing. |
 | OAuth | **expo-web-browser + expo-linking** (system browser, deep-link return) | Supabase-hosted consent pages; zero provider-native SDKs to maintain. |
@@ -52,10 +52,11 @@ trying to remember what they did 6 months ago.
 | Dates | **dayjs** | Tiny, familiar. |
 | Release | **EAS Build** (development / preview / production profiles) | Cloud APK/IPA without local Android Studio/Xcode pain. |
 
-**Versioning rule:** pin actual versions at kickoff with `npx create-expo-app@latest`
-and `npx expo install <pkg>` (Expo resolves compatible versions). Expected ballpark at
-time of writing — verify, don't trust: Expo SDK 53+, RN 0.79+, supabase-js v2,
-TanStack Query v5, zod v3+.
+**Versioning rule:** versions are PINNED and must not drift: **Expo SDK 53 ·
+RN 0.79 · expo-router ~5.1** (SDK 53 is deliberate — the team's test phone
+doesn't support newer runtimes; do not bump without team agreement). Add new
+packages with `npx expo install <pkg>` so they resolve to SDK-53-compatible
+versions; supabase-js v2, TanStack Query v5, zod v3+.
 
 ---
 
@@ -474,34 +475,25 @@ export const supabase = createClient(url, anonKey, {
 ### 7.2 Session gate — `app/_layout.jsx`
 
 ```jsx
-const [session, setSession] = useState(null);
-const [loading, setLoading] = useState(true);
-
-useEffect(() => {
-  supabase.auth.getSession().then(({ data }) => {
-    setSession(data.session); setLoading(false);
-  });
-  const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-  return () => sub.subscription.unsubscribe();
-}, []);
+const { session, loading } = useSession(); // hooks/useSession.js — shared auth state
 
 if (loading) return <Splash />;
 return (
   <QueryClientProvider client={queryClient}>
+    <StatusBar style="light" />
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+      {/* expo-router v5 (SDK 53) has no Stack.Protected: gate in the group
+          layouts instead. (tabs)/_layout.jsx redirects to login when signed
+          out; (auth)/_layout.jsx redirects to tabs when signed in. */}
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(tabs)" />
     </Stack>
   </QueryClientProvider>
 );
 ```
 
-(If the installed expo-router version lacks `Stack.Protected`, fall back to the
-documented `<Redirect href={session ? '/(tabs)' : '/(auth)/login'} />` pattern.)
+(Implemented via the redirect pattern: `useSession()` + `<Redirect href="/(auth)/login" />`
+in `(tabs)/_layout.jsx`, and the inverse in `(auth)/_layout.jsx`.)
 
 ### 7.3 Paginated timeline — `hooks/useEntries.js`
 

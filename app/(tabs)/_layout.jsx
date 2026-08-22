@@ -1,7 +1,8 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSession } from '@/hooks/useSession';
 import { colors, radius } from '@/theme';
 
 function TabIcon({ glyph, focused }) {
@@ -29,7 +30,12 @@ const ICONS = {
 };
 
 export default function TabsLayout() {
+  const { session, loading } = useSession();
   const insets = useSafeAreaInsets();
+
+  // Session gate: signed-out users never see tabs.
+  if (!loading && !session) return <Redirect href="/(auth)/login" />;
+
   return (
     <Tabs
       screenOptions={{

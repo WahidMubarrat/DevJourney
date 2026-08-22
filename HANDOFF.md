@@ -5,12 +5,15 @@
 
 ## ✅ What works
 
-- Expo SDK 57 app, **JavaScript/JSX** (team decision mid-M1 — do NOT reintroduce TS)
+- Expo SDK 53 app (**pinned** — team's test phone doesn't support newer runtimes;
+  do not bump `expo` without team agreement), **JavaScript/JSX** (team decision
+  mid-M1 — do NOT reintroduce TS)
 - Dark terminal theme: `theme.js` mirrors DESIGN.md 1:1; UI primitives in
   `components/ui/` (Screen, Text, Button, Input, Card, TagChip, EmptyState, Loading)
 - Tab shell: Home · Timeline · ＋(FAB) · Projects · Me, placeholder screens
-- Auth: email/password login + register (zod-validated), session gate via
-  `Stack.Protected` in `app/_layout.jsx`, session persists across restarts
+- Auth: email/password login + register (zod-validated), session gate via a
+  shared `useSession()` hook + `<Redirect>` in each group layout (expo-router
+  v5 on SDK 53 has no `Stack.Protected`), session persists across restarts
 - OAuth groundwork: `devjourney://` scheme, `lib/oauth.js` helper,
   `OAuthButtons` on both auth screens
 - `0001_init.sql`: profiles table + auto-create trigger (OAuth-aware names/avatars) + RLS

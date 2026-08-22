@@ -1,12 +1,19 @@
-import { Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 
-/** Auth route group — screens render themselves full-page. */
+import { useSession } from '@/hooks/useSession';
+import { colors } from '@/theme';
+
+/** Auth route group — signed-in users bounce straight to the tabs. */
 export default function AuthLayout() {
+  const { session, loading } = useSession();
+
+  if (!loading && session) return <Redirect href="/(tabs)" />;
+
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#0B1220' },
+        contentStyle: { backgroundColor: colors.background },
       }}
     />
   );
