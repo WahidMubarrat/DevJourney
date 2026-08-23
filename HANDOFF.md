@@ -44,3 +44,36 @@
 - `theme.js` is the only place colors may appear; review enforces this.
 - The `＋` tab is a real route (`app/(tabs)/add.jsx`) so the FAB navigates
   normally; M2 replaces its contents with the entry-type picker.
+
+---
+
+# Handoff - Milestone 2: Data Model & Entry Logging
+
+**Owner:** Person B
+
+## What works
+
+- `0002_entries.sql` adds the unified `entries` table, indexes, RLS policies,
+  updated-at trigger, and `list_all_tags()`.
+- Runtime zod schemas validate all four entry types and metadata payloads.
+- Entry config drives labels, type colors, metadata fields, forms, and cards.
+- Entry API lives in `lib/api/entries.js`; profile fetching moved to
+  `lib/api/profiles.js` so Supabase access stays behind the API layer.
+- Add screen logs problems, hackathons, skills, and certifications.
+- Timeline has search, segmented type filters, FlashList rendering, refresh,
+  pagination, entry cards, and edit navigation.
+- Edit screen updates entries and deletes with confirm plus optimistic list removal.
+- `scripts/seed.js` creates `demo@devjourney.app` and inserts 64 varied rows.
+
+## Known issues / not done
+
+1. Apply `supabase/migrations/0002_entries.sql` to the shared Supabase project.
+2. Add `SEED_SERVICE_KEY` to `.env` before running `npx tsx scripts/seed.js`.
+3. CRUD/RLS/on-device regression could not be verified here because dependencies
+   are not installed locally (`node_modules` is missing).
+
+## Gotchas
+
+- Do not prefix the seed service key with `EXPO_PUBLIC_`.
+- `TagInput` uses `list_all_tags()` and falls back to selecting entry tags if that
+  RPC is not present yet.
