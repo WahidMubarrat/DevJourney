@@ -4,7 +4,8 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { EntryCard } from '@/components/EntryCard';
 import { EmptyState, Input, Loading, Screen, TagChip, Text } from '@/components/ui';
-import { useEntries } from '@/hooks/useEntries';
+import { useEntries, useTags } from '@/hooks/useEntries';
+import { useDebounce } from '@/hooks/useDebounce';
 import { ENTRY_TYPES, entryConfig } from '@/lib/entry-config';
 import { colors, spacing } from '@/theme';
 
@@ -16,9 +17,14 @@ const FILTERS = [
 export default function TimelineScreen() {
   const [type, setType] = useState(null);
   const [search, setSearch] = useState('');
+  const [tag, setTag] = useState(null);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const debouncedSearch = useDebounce(search);
+  const { data: tags = [] } = useTags();
   const filters = useMemo(
-    () => ({ type: type || undefined, search: search.trim() || undefined }),
-    [type, search],
+    () => ({ type: type || undefined, search: debouncedSearch.trim() || undefined, tag: tag || undefined, from: from || undefined, to: to || undefined }),
+    [type, debouncedSearch, tag, from, to],
   );
   const { data, isLoading, isFetching, refetch, fetchNextPage, hasNextPage } = useEntries(filters);
   const entries = data?.pages.flatMap((page) => page.items) || [];
@@ -43,6 +49,13 @@ export default function TimelineScreen() {
               onPress={() => setType(filter.id)}
             />
           ))}
+        </View>
+        <View style={styles.filters}>
+          {tags.slice(0, 12).map((item) => <TagChip key={item} label={`#${item}`} active={tag === item} onPress={() => setTag(tag === item ? null : item)} />)}
+        </View>
+        <View style={styles.dateRow}>
+          <Input placeholder="From YYYY-MM-DD" value={from} onChangeText={setFrom} style={styles.dateInput} />
+          <Input placeholder="To YYYY-MM-DD" value={to} onChangeText={setTo} style={styles.dateInput} />
         </View>
       </View>
 
@@ -79,6 +92,8 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
   search: { marginTop: spacing.sm },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  dateRow: { flexDirection: 'row', gap: spacing.sm },
+  dateInput: { flex: 1 },
   list: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
   separator: { height: spacing.sm },
 });

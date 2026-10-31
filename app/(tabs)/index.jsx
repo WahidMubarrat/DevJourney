@@ -1,14 +1,36 @@
-import { Screen, Text } from '@/components/ui';
+import { useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { MiniBars } from '@/components/MiniBars';
+import { StatCard } from '@/components/StatCard';
+import { Loading, Screen, Text } from '@/components/ui';
+import { useDashboardStats } from '@/hooks/useDashboardStats';
+import { activityStreak, chartItems } from '@/lib/utils/stats';
 import { colors } from '@/theme';
 
-/** M3 replaces this with the real dashboard. */
 export default function HomeScreen() {
+  const router = useRouter();
+  const { data, isLoading, error } = useDashboardStats();
+  if (isLoading) return <Screen><Loading label="Loading dashboard" /></Screen>;
+  if (error) return <Screen><Text color={colors.danger}>Could not load dashboard. Apply migration 0004 and retry.</Text></Screen>;
+  const totals = data?.totals || {};
   return (
     <Screen scroll>
-      <Text variant="display">Welcome back</Text>
+      <Text variant="display">Dashboard</Text>
       <Text variant="body" color={colors.textSecondary}>
-        Dashboard placeholder — stats arrive in Milestone 3.
+        Your journey, measured.
       </Text>
+      <View style={styles.grid}>
+        <StatCard label="All entries" value={totals.all} />
+        <StatCard label="This month" value={data?.this_month} />
+        <StatCard label="Problems" value={totals.problem} onPress={() => router.push('/(tabs)/timeline?type=problem')} />
+        <StatCard label="Projects" value={data?.project_count} onPress={() => router.push('/(tabs)/projects')} />
+      </View>
+      <Text variant="h2">Streak: {activityStreak(data?.active_dates)} days</Text>
+      <MiniBars title="Problems by difficulty" items={chartItems(data?.problems_by_difficulty)} />
+      <MiniBars title="Problems by platform" items={chartItems(data?.problems_by_platform)} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginVertical: 24 } });

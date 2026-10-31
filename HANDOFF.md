@@ -77,3 +77,21 @@
 - Do not prefix the seed service key with `EXPO_PUBLIC_`.
 - `TagInput` uses `list_all_tags()` and falls back to selecting entry tags if that
   RPC is not present yet.
+
+---
+
+# Handoff - Milestones 3 and 4: Insights, Projects & Release
+
+## What works
+
+- Dashboard stats, activity streak, breakdown bars, debounced timeline search,
+  type/tag/date filters, and stats tests.
+- Projects and deployments CRUD, deployment status/uptime display, recent check
+  history, and the `ping-deployments` Edge Function.
+- `0003_projects.sql`, `0004_rpcs.sql`, and `eas.json` are included.
+
+## External setup still required
+
+- Apply migrations `0003_projects.sql` then `0004_rpcs.sql` to Supabase.
+- Deploy the Edge Function and set `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`.
+- Configure pg_cron/pg_net for nightly checks and run an EAS build.
