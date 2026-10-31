@@ -39,7 +39,11 @@ export function useProjectMutations() {
     removeDeployment: useMutation({ mutationFn: deleteDeployment, onSuccess: refresh }),
     check: useMutation({
       mutationFn: checkDeployment,
-      onSuccess: (_data, id) => queryClient.invalidateQueries({ queryKey: ['project', id] }),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['project'] });
+        queryClient.invalidateQueries({ queryKey: ['deployment-checks'] });
+        queryClient.invalidateQueries({ queryKey: ['stats'] });
+      },
     }),
   };
 }

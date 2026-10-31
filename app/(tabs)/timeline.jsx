@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
@@ -15,7 +16,8 @@ const FILTERS = [
 ];
 
 export default function TimelineScreen() {
-  const [type, setType] = useState(null);
+  const { type: routeType } = useLocalSearchParams();
+  const [type, setType] = useState(Array.isArray(routeType) ? routeType[0] : routeType || null);
   const [search, setSearch] = useState('');
   const [tag, setTag] = useState(null);
   const [from, setFrom] = useState('');

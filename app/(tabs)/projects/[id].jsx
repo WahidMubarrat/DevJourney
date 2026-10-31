@@ -8,11 +8,23 @@ import { Button, Card, Loading, Screen, Text } from '@/components/ui';
 import { useDeploymentChecks, useProject, useProjectMutations } from '@/hooks/useProjects';
 import { colors, spacing } from '@/theme';
 
+function DeploymentCard({ deployment, mutations }) {
+  const { data: checks = [] } = useDeploymentChecks(deployment.id);
+  return (
+    <Card style={styles.card}>
+      <View style={styles.row}><Text variant="h2">{deployment.label}</Text><StatusDot status={deployment.current_status} checking={mutations.check.isPending} /></View>
+      <Text variant="caption">{deployment.url}</Text>
+      <Text variant="caption" color={colors.textSecondary}>{deployment.uptime_30d == null ? 'No uptime data' : `${deployment.uptime_30d}% uptime`} {deployment.last_latency_ms ? `· ${deployment.last_latency_ms}ms` : ''}</Text>
+      {checks.slice(0, 3).map((check) => <Text key={check.id} variant="caption" color={check.ok ? colors.statusUp : colors.statusDown}>{check.ok ? '✓' : '✕'} {new Date(check.checked_at).toLocaleString()}</Text>)}
+      <View style={styles.row}><Button label="Check now" loading={mutations.check.isPending} onPress={() => mutations.check.mutate(deployment.id)} /><Button label="Remove" variant="secondary" onPress={() => mutations.removeDeployment.mutate(deployment.id)} /></View>
+    </Card>
+  );
+}
+
 export default function ProjectDetailScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { data: project, isLoading } = useProject(id);
-  const { data: checks = [] } = useDeploymentChecks(project?.deployments?.[0]?.id);
   const mutations = useProjectMutations();
   if (isLoading) return <Screen><Loading label="Loading project" /></Screen>;
   if (!project) return <Screen><Text>Project not found.</Text></Screen>;
@@ -36,15 +48,9 @@ export default function ProjectDetailScreen() {
       />
       <Text variant="label">Deployments</Text>
       {(project.deployments || []).map((deployment) => (
-        <Card key={deployment.id} style={styles.card}>
-          <View style={styles.row}><Text variant="h2">{deployment.label}</Text><StatusDot status={deployment.current_status} checking={mutations.check.isPending} /></View>
-          <Text variant="caption">{deployment.url}</Text>
-          <Text variant="caption" color={colors.textSecondary}>{deployment.uptime_30d == null ? 'No uptime data' : `${deployment.uptime_30d}% uptime`} {deployment.last_latency_ms ? `· ${deployment.last_latency_ms}ms` : ''}</Text>
-          <View style={styles.row}><Button label="Check now" loading={mutations.check.isPending} onPress={() => mutations.check.mutate(deployment.id)} /><Button label="Remove" variant="secondary" onPress={() => mutations.removeDeployment.mutate(deployment.id)} /></View>
-        </Card>
+        <DeploymentCard key={deployment.id} deployment={deployment} mutations={mutations} />
       ))}
       <DeploymentForm projectId={id} busy={mutations.addDeployment.isPending} onSubmit={(values) => mutations.addDeployment.mutateAsync(values)} />
-      {checks.length ? <Text variant="caption" color={colors.textSecondary}>{checks.length} recent checks recorded.</Text> : null}
       <Button label="Delete project" variant="secondary" onPress={remove} />
     </Screen>
   );
