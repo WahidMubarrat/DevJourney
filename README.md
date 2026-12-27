@@ -8,7 +8,7 @@ trying to remember what you did 6 months ago.
 - 📐 `HLD.md` — architecture, database design, milestones M1–M4 (the build plan)
 - 🎨 `DESIGN.md` — design tokens, component specs, copy voice (the look & feel)
 
-**Status:** Milestone 1 (Foundation & Auth) — in progress.
+**Status:** M1 and M2 implemented; M3 and M4 repository implementation complete.
 
 ## Tech stack
 
@@ -42,6 +42,21 @@ cp .env.example .env
 # 4. Run
 npm start        # press i (iOS sim) / a (Android) / scan QR for Expo Go
 ```
+
+## M3/M4 setup
+
+Apply migrations in order through `0005_api_grants.sql`. If you already ran
+`0001` through `0004`, run only `0005_api_grants.sql` to grant the Data API roles
+the required table and RPC permissions; the existing RLS policies still isolate
+each user's rows. For deployment checks, deploy
+`supabase/functions/ping-deployments` and set `SUPABASE_SERVICE_ROLE_KEY` and
+`CRON_SECRET` as Supabase function secrets. The app's “Check now” action invokes
+the function with the signed-in user's session.
+
+Enable `pg_cron` and `pg_net`, then run `supabase/cron.sql` with the project URL
+and secret substituted. The nightly cron request must use
+`Authorization: Bearer <CRON_SECRET>`.
+`eas.json` contains development, preview APK, and production profiles.
 
 ## Scripts
 

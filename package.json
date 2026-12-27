@@ -7,6 +7,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "build:android:preview": "npx eas-cli build --profile preview --platform android",
+    "build:android:production": "npx eas-cli build --profile production --platform android",
+    "start:dev-client": "expo start --dev-client",
     "lint": "expo lint",
     "test": "jest",
     "format": "prettier --write ."
