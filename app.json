@@ -8,7 +8,7 @@
     "scheme": "devjourney",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.devjourney.app",
       "infoPlist": {}
     },
     "android": {
@@ -37,6 +37,13 @@
       "@react-native-community/datetimepicker",
       "expo-web-browser"
     ],
-    "experiments": {}
+    "experiments": {},
+    "owner": "whdmbrrts-team",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ff1dfb09-7949-4822-8948-8ea1ff75ea6d"
+      }
+    }
   }
 }

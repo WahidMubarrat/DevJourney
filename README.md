@@ -45,7 +45,10 @@ npm start        # press i (iOS sim) / a (Android) / scan QR for Expo Go
 
 ## M3/M4 setup
 
-Apply migrations in order through `0004_rpcs.sql`. For deployment checks, deploy
+Apply migrations in order through `0005_api_grants.sql`. If you already ran
+`0001` through `0004`, run only `0005_api_grants.sql` to grant the Data API roles
+the required table and RPC permissions; the existing RLS policies still isolate
+each user's rows. For deployment checks, deploy
 `supabase/functions/ping-deployments` and set `SUPABASE_SERVICE_ROLE_KEY` and
 `CRON_SECRET` as Supabase function secrets. The app's “Check now” action invokes
 the function with the signed-in user's session.

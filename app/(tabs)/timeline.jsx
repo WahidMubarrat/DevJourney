@@ -30,6 +30,16 @@ export default function TimelineScreen() {
   );
   const { data, isLoading, isFetching, refetch, fetchNextPage, hasNextPage } = useEntries(filters);
   const entries = data?.pages.flatMap((page) => page.items) || [];
+  const rows = [];
+  let previousMonth = null;
+  for (const entry of entries) {
+    const month = (entry.occurred_on || entry.created_at || '').slice(0, 7);
+    if (month && month !== previousMonth) {
+      rows.push({ id: `month-${month}`, kind: 'month', month });
+      previousMonth = month;
+    }
+    rows.push({ ...entry, kind: 'entry' });
+  }
 
   return (
     <Screen padded={false}>
@@ -65,9 +75,11 @@ export default function TimelineScreen() {
         <Loading label="Loading entries" />
       ) : (
         <FlashList
-          data={entries}
+          data={rows}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <EntryCard entry={item} />}
+          renderItem={({ item }) => item.kind === 'month' ? (
+            <View style={styles.monthHeader}><Text variant="label">{new Date(`${item.month}-01T12:00:00`).toLocaleString(undefined, { month: 'long', year: 'numeric' })}</Text></View>
+          ) : <EntryCard entry={item} />}
           contentContainerStyle={styles.list}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           refreshControl={
@@ -98,4 +110,5 @@ const styles = StyleSheet.create({
   dateInput: { flex: 1 },
   list: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
   separator: { height: spacing.sm },
+  monthHeader: { backgroundColor: colors.background, paddingVertical: spacing.sm },
 });

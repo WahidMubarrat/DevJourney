@@ -10,6 +10,7 @@ import {
   listDeploymentChecks,
   listProjects,
   updateProject,
+  updateDeployment,
 } from '@/lib/api/projects';
 
 export function useProjects() {
@@ -36,6 +37,7 @@ export function useProjectMutations() {
     update: useMutation({ mutationFn: ({ id, values }) => updateProject(id, values), onSuccess: refresh }),
     remove: useMutation({ mutationFn: deleteProject, onSuccess: refresh }),
     addDeployment: useMutation({ mutationFn: createDeployment, onSuccess: refresh }),
+    updateDeployment: useMutation({ mutationFn: ({ id, values }) => updateDeployment(id, values), onSuccess: refresh }),
     removeDeployment: useMutation({ mutationFn: deleteDeployment, onSuccess: refresh }),
     check: useMutation({
       mutationFn: checkDeployment,
